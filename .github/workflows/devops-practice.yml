@@ -1,0 +1,28 @@
+
+name: DevOps Practice Pipeline
+
+on:
+  push:
+    branches:
+      - feature/devops
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  first-job:
+    name: First GitHub Actions Job
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Display message
+        run: echo "Hello! My first GitHub Actions pipeline is working."
+
+      - name: Check repository files
+        run: ls -la
+
+      - name: Display current date
+        run: date
