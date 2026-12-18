@@ -1,0 +1,24 @@
+
+
+services:
+  postgres:
+    image: postgres:17
+    container_name: student-management-db
+    restart: unless-stopped
+
+    environment:
+      POSTGRES_DB: student_management
+      POSTGRES_USER: student_admin
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+
+    ports:
+      - "5432:5432"
+
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+
+volumes:
+  postgres_data:
+
+
