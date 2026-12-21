@@ -1,6 +1,6 @@
 
 import axios from "axios";
-import { Student } from "../types/Student";
+import type { Student } from "../types/Student";
 
 const API = axios.create({
   baseURL: import.meta.env.VITE_API_URL || "http://localhost:8080/api",
