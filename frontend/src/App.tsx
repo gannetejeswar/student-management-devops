@@ -1,5 +1,5 @@
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 import Layout from "./components/Layout";
 
@@ -12,54 +12,55 @@ import Settings from "./pages/Settings";
 
 import type { Student } from "./types/Student";
 
-const initialStudents: Student[] = [
-  {
-    id: 1,
-    name: "Rahul Kumar",
-    email: "rahul@college.edu",
-    course: "Computer Science",
-    status: "Active",
-  },
-  {
-    id: 2,
-    name: "Priya Sharma",
-    email: "priya@college.edu",
-    course: "Information Technology",
-    status: "Active",
-  },
-  {
-    id: 3,
-    name: "Arjun Reddy",
-    email: "arjun@college.edu",
-    course: "Electronics",
-    status: "Pending",
-  },
-  {
-    id: 4,
-    name: "Ananya Das",
-    email: "ananya@college.edu",
-    course: "Data Science",
-    status: "Active",
-  },
-];
+import {
+  getStudents,
+  addStudent,
+  updateStudent,
+  deleteStudent,
+} from "./services/studentService";
 
 function App() {
   const [activePage, setActivePage] = useState("Dashboard");
 
-  const [students, setStudents] =
-    useState<Student[]>(initialStudents);
+  const [students, setStudents] = useState<Student[]>([]);
 
   const [search, setSearch] = useState("");
 
   const [editingStudent, setEditingStudent] =
     useState<Student | null>(null);
 
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+
+  // GET: Load students from Spring Boot
+  useEffect(() => {
+    const loadStudents = async () => {
+      try {
+        setLoading(true);
+
+        const data = await getStudents();
+
+        setStudents(data);
+        setError("");
+      } catch (err) {
+        console.error("Backend connection failed:", err);
+        setError("Unable to load students from backend.");
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    loadStudents();
+  }, []);
+
+  // Search students
   const filteredStudents = useMemo(() => {
     return students.filter((student) =>
       [
         student.name,
         student.email,
         student.course,
+        student.status,
       ]
         .join(" ")
         .toLowerCase()
@@ -67,43 +68,64 @@ function App() {
     );
   }, [students, search]);
 
-  const handleAddStudent = (
+  // POST / PUT: Add or update student
+  const handleAddStudent = async (
     student: Omit<Student, "id">
   ) => {
-    if (editingStudent) {
-      setStudents((previous) =>
-        previous.map((item) =>
-          item.id === editingStudent.id
-            ? { ...student, id: item.id }
-            : item
-        )
-      );
-    } else {
-      const newStudent: Student = {
-        ...student,
-        id:
-          Math.max(0, ...students.map((s) => s.id)) + 1,
-      };
+    try {
+      if (editingStudent) {
+        const updatedStudent = await updateStudent(
+          editingStudent.id,
+          student
+        );
 
-      setStudents((previous) => [
-        ...previous,
-        newStudent,
-      ]);
+        setStudents((previous) =>
+          previous.map((item) =>
+            item.id === editingStudent.id
+              ? updatedStudent
+              : item
+          )
+        );
+      } else {
+        const newStudent = await addStudent(student);
+
+        setStudents((previous) => [
+          ...previous,
+          newStudent,
+        ]);
+      }
+
+      setEditingStudent(null);
+      setError("");
+      setActivePage("Students");
+
+    } catch (err) {
+      console.error("Save failed:", err);
+      setError("Unable to save student. Check backend connection.");
     }
-
-    setEditingStudent(null);
-    setActivePage("Students");
   };
 
+  // Edit student
   const handleEditStudent = (student: Student) => {
     setEditingStudent(student);
     setActivePage("Add Student");
   };
 
-  const handleDeleteStudent = (id: number) => {
-    setStudents((previous) =>
-      previous.filter((student) => student.id !== id)
-    );
+  // DELETE: Remove student from backend
+  const handleDeleteStudent = async (id: number) => {
+    try {
+      await deleteStudent(id);
+
+      setStudents((previous) =>
+        previous.filter((student) => student.id !== id)
+      );
+
+      setError("");
+
+    } catch (err) {
+      console.error("Delete failed:", err);
+      setError("Unable to delete student.");
+    }
   };
 
   const renderPage = () => {
@@ -157,10 +179,21 @@ function App() {
       search={search}
       setSearch={setSearch}
     >
+      {error && (
+        <div className="p-3 text-red-600">
+          {error}
+        </div>
+      )}
+
+      {loading && (
+        <div className="p-3">
+          Loading students...
+        </div>
+      )}
+
       {renderPage()}
     </Layout>
   );
 }
 
 export default App;
-

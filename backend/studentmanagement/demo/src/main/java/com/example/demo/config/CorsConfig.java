@@ -25,8 +25,7 @@ public class CorsConfig {
                                 "PUT",
                                 "DELETE",
                                 "OPTIONS"
-                        )
-                        .allowedHeaders("*");
+                        );     
             }
         };
     }

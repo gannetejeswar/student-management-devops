@@ -9,7 +9,8 @@ import jakarta.validation.constraints.Size;
 public class StudentRequest {
 
     @NotBlank(message = "Student name is required")
-    @Size(min = 3, max = 50, message = "Name must be between 3 and 50 characters")
+    @Size(min = 3, max = 50,
+          message = "Name must be between 3 and 50 characters")
     private String name;
 
     @NotBlank(message = "Email is required")
@@ -19,25 +20,42 @@ public class StudentRequest {
     @NotBlank(message = "Course is required")
     private String course;
 
-    @NotBlank(message = "Department is required")
-    private String department;
+    @NotBlank(message = "Status is required")
+    @Pattern(
+        regexp = "Active|Pending|Inactive",
+        message = "Status must be Active, Pending, or Inactive"
+    )
+    private String status;
 
-    @NotBlank(message = "Phone number is required")
-    @Pattern(regexp = "^[0-9]{10}$", message = "Phone must contain 10 digits")
-    private String phone;
+    public String getName() {
+        return name;
+    }
 
-    public String getName() { return name; }
-    public void setName(String name) { this.name = name; }
+    public void setName(String name) {
+        this.name = name;
+    }
 
-    public String getEmail() { return email; }
-    public void setEmail(String email) { this.email = email; }
+    public String getEmail() {
+        return email;
+    }
 
-    public String getCourse() { return course; }
-    public void setCourse(String course) { this.course = course; }
+    public void setEmail(String email) {
+        this.email = email;
+    }
 
-    public String getDepartment() { return department; }
-    public void setDepartment(String department) { this.department = department; }
+    public String getCourse() {
+        return course;
+    }
 
-    public String getPhone() { return phone; }
-    public void setPhone(String phone) { this.phone = phone; }
+    public void setCourse(String course) {
+        this.course = course;
+    }
+
+    public String getStatus() {
+        return status;
+    }
+
+    public void setStatus(String status) {
+        this.status = status;
+    }
 }

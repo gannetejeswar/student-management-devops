@@ -16,22 +16,26 @@ public class StudentRepository {
     private final List<Student> students = new ArrayList<>();
     private Long nextId = 1L;
 
+    // Get all students
     public List<Student> findAll() {
         return students;
     }
 
+    // Get student by ID
     public Optional<Student> findById(Long id) {
         return students.stream()
                 .filter(student -> student.getId().equals(id))
                 .findFirst();
     }
 
+    // Save student
     public Student save(Student student) {
         student.setId(nextId++);
         students.add(student);
         return student;
     }
 
+    // Update student
     public Student update(Long id, Student updatedStudent) {
         Optional<Student> existing = findById(id);
 
@@ -41,8 +45,7 @@ public class StudentRepository {
             student.setName(updatedStudent.getName());
             student.setEmail(updatedStudent.getEmail());
             student.setCourse(updatedStudent.getCourse());
-            student.setDepartment(updatedStudent.getDepartment());
-            student.setPhone(updatedStudent.getPhone());
+            student.setStatus(updatedStudent.getStatus());
 
             return student;
         }
@@ -50,16 +53,17 @@ public class StudentRepository {
         return null;
     }
 
+    // Delete student
     public boolean delete(Long id) {
         return students.removeIf(student ->
                 student.getId().equals(id));
     }
 
-    // Search and filtering
+    // Search, filter and sorting
     public List<Student> searchStudents(
             String name,
             String course,
-            String department,
+            String status,
             String sortBy,
             String direction) {
 
@@ -69,9 +73,11 @@ public class StudentRepository {
             case "email":
                 comparator = Comparator.comparing(Student::getEmail);
                 break;
+
             case "course":
                 comparator = Comparator.comparing(Student::getCourse);
                 break;
+
             default:
                 comparator = Comparator.comparing(Student::getName);
         }
@@ -81,14 +87,19 @@ public class StudentRepository {
         }
 
         return students.stream()
+
                 .filter(s -> name == null ||
                         s.getName().toLowerCase()
                                 .contains(name.toLowerCase()))
+
                 .filter(s -> course == null ||
                         s.getCourse().equalsIgnoreCase(course))
-                .filter(s -> department == null ||
-                        s.getDepartment().equalsIgnoreCase(department))
+
+                .filter(s -> status == null ||
+                        s.getStatus().equalsIgnoreCase(status))
+
                 .sorted(comparator)
+
                 .collect(Collectors.toList());
     }
 }
